@@ -1,0 +1,28 @@
+Metadata:
+{
+  "type": "hf_tokenizers_bytelevel_bpe",
+  "corpus": "data/processed/ai_agent_security_corpus.txt",
+  "target_vocab_size": 300,
+  "actual_vocab_size": 300,
+  "min_frequency": 2,
+  "special_tokens": [
+    "<pad>",
+    "<unk>",
+    "<bos>",
+    "<eos>"
+  ],
+  "sample_token_count": 56,
+  "sample_lossless": true
+}
+
+Sample text:
+Prompt injection attacks target tool-using LLM agents and autonomous coding agents.
+
+Tokens:
+['P', 'ro', 'm', 'p', 't', 'Ġin', 'j', 'ec', 't', 'ion', 'Ġa', 't', 't', 'ac', 'k', 's', 'Ġt', 'ar', 'g', 'e', 't', 'Ġt', 'o', 'o', 'l', '-', 'u', 's', 'ing', 'Ġ', 'L', 'L', 'M', 'Ġa', 'g', 'ent', 's', 'Ġand', 'Ġa', 'u', 't', 'on', 'o', 'm', 'o', 'u', 's', 'Ġc', 'o', 'd', 'ing', 'Ġa', 'g', 'ent', 's', '.']
+
+Token IDs:
+[51, 280, 80, 83, 87, 297, 77, 292, 87, 279, 260, 87, 87, 293, 78, 86, 262, 294, 74, 72, 87, 262, 82, 82, 79, 16, 88, 86, 275, 224, 47, 47, 48, 260, 74, 283, 86, 289, 260, 88, 87, 264, 82, 80, 82, 88, 86, 273, 82, 71, 275, 260, 74, 283, 86, 17]
+
+Decoded:
+Prompt injection attacks target tool-using LLM agents and autonomous coding agents.

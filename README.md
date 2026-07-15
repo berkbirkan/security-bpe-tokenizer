@@ -15,7 +15,7 @@ Bu repo, Magibu Uygulamalı Yapay Zeka Mimarisi eğitimi kapsamında hazırlanan
 | Filtrelenen alt alan | LLM agents, prompt injection, agent red-teaming, coding agents, secrets, guardrails |
 | Seçilen makale sayısı | 50 |
 | Corpus boyutu | 85,723 karakter |
-| BPE implementasyonu | Sıfırdan yazılmış eğitim amaçlı BPE |
+| BPE implementasyonları | Sıfırdan BPE, HF-style educational BPE, HF `tokenizers` ByteLevel BPE |
 | Vocab varyantları | 300, 1024, 3000 |
 | Karşılaştırılan tokenizerlar | Qwen2.5, Gemma 2, DeepSeek-V3, SecureBERT |
 
@@ -71,35 +71,38 @@ Bu deneyde üç tokenizer üretildi:
 | `AgentSec BPE (1024)` | Küçük ve büyük varyantlar arasında ara ölçekli karşılaştırma yapmak |
 | `AgentSec BPE (3000)` | Domain terimlerini daha iyi sıkıştıran daha güçlü varyant |
 
-## Bizim BPE vs Hugging Face Tarzı BPE
+## Üç BPE Yaklaşımı
 
-Hugging Face LLM Course Chapter 6.5'teki eğitim amaçlı BPE örneği, GPT-2 pre-tokenizer'ını kullanarak kelime başındaki boşlukları `Ġ` sembolüyle korur. Bizim ilk implementasyonumuz ise kelime sonunu `</w>` ile işaretler.
+Bu projede aynı corpus üzerinde üç farklı BPE yaklaşımı denendi.
 
-Bu yüzden aynı BPE fikri iki farklı kelime sınırı stratejisiyle denenmiş oldu:
+İlk yaklaşım, tamamen sıfırdan yazılan ve kelime sonunu `</w>` ile işaretleyen eğitim amaçlı BPE'dir. İkinci yaklaşım, Hugging Face LLM Course Chapter 6.5'teki eğitim akışına daha yakındır; GPT-2 pre-tokenizer'ını kullanır ve kelime başındaki boşlukları `Ġ` sembolüyle korur. Üçüncü yaklaşım ise Hugging Face `tokenizers` kütüphanesiyle eğitilen ByteLevel BPE'dir; bu production tokenizer davranışına en yakın varyanttır.
 
 | Yaklaşım | Dosya | Kelime sınırı |
 |---|---|---|
 | AgentSec BPE | `scripts/train_bpe.py` | Kelime sonu `</w>` |
 | HF-style BPE | `scripts/train_hf_style_bpe.py` | GPT-2 tarzı kelime başı `Ġ` |
+| ByteLevel BPE | `scripts/train_bytelevel_bpe.py` | Byte-level pre-tokenizer + decoder |
 
-İkisi de aynı AI-agent-security corpus üzerinde ve aynı vocab boyutlarıyla eğitildi: `300`, `1024`, `3000`.
+Üçü de aynı AI-agent-security corpus üzerinde ve aynı vocab boyutlarıyla eğitildi: `300`, `1024`, `3000`.
 
 ![BPE algorithm comparison](assets/bpe_algorithm_comparison.png)
 
-| Sentence | AgentSec BPE (3000) | HF-style BPE (3000) |
-|---|---:|---:|
-| S1 | 13 | 18 |
-| S2 | 10 | 14 |
-| S3 | 11 | 12 |
-| S4 | 16 | 16 |
+| Sentence | AgentSec BPE (3000) | HF-style BPE (3000) | ByteLevel BPE (3000) |
+|---|---:|---:|---:|
+| S1 | 13 | 18 | 18 |
+| S2 | 10 | 14 | 14 |
+| S3 | 11 | 12 | 12 |
+| S4 | 16 | 16 | 16 |
 
-Bu benchmarkta bizim `</w>` tabanlı AgentSec BPE daha az token üretti. Bunun nedeni, seçilen domain cümlelerinde `Prompt</w>`, `injection</w>`, `agents</w>`, `autonomous</w>` gibi kelime-sonu tokenlarının güçlü biçimde öğrenilmesidir. HF-style BPE ise daha GPT-2 benzeri bir token görünümü verir ama bu küçük eğitim corpus'unda bazı kelimeleri daha çok parçaya böler.
+Bu benchmarkta `</w>` tabanlı AgentSec BPE daha az token üretti. Bunun nedeni, seçilen domain cümlelerinde `Prompt</w>`, `injection</w>`, `agents</w>`, `autonomous</w>` gibi kelime-sonu tokenlarının güçlü biçimde öğrenilmesidir.
+
+HF-style BPE daha GPT-2 benzeri bir token görünümü verir. ByteLevel BPE ise en sağlam yaklaşımdır: byte-level çalıştığı için unknown karakter problemi pratikte yoktur ve decode daha güvenilirdir. Ancak küçük/orta ölçekli vocab'ta 256 byte taban alfabesinin maliyeti vardır; bu yüzden bu dar benchmarkta AgentSec BPE kadar sıkıştırıcı çıkmamıştır.
 
 Örnek token ayrımı:
 
 ![BPE algorithm segmentation](assets/bpe_algorithm_segmentation.png)
 
-Bu sonuç şunu gösterir: BPE algoritmasının kendisi kadar **pre-tokenization ve kelime sınırı stratejisi** de sonucu etkiler. HF-style yaklaşım production tokenizer davranışına daha yakındır; bizim yaklaşım ise bu dar corpus ve seçili örneklerde daha sıkıştırıcı çıktı vermiştir.
+Bu sonuç şunu gösterir: BPE algoritmasının kendisi kadar **pre-tokenization ve kelime sınırı stratejisi** de sonucu etkiler. ByteLevel yaklaşım production'a en yakın ve en güvenilir varyanttır; AgentSec BPE ise bu dar corpus ve seçili örneklerde daha sıkıştırıcı çıktı vermiştir.
 
 ## Vocabulary Size Etkisi
 
@@ -153,6 +156,9 @@ Karşılaştırılan tokenizerlar:
 | HF-style BPE (300) | 43,515 | 1.970 |
 | HF-style BPE (1024) | 28,980 | 2.958 |
 | HF-style BPE (3000) | 19,951 | 4.297 |
+| ByteLevel BPE (300) | 61,142 | 1.402 |
+| ByteLevel BPE (1024) | 30,624 | 2.799 |
+| ByteLevel BPE (3000) | 20,198 | 4.244 |
 | Qwen2.5 | 16,522 | 5.188 |
 | Gemma 2 | 16,521 | 5.189 |
 | DeepSeek-V3 | 16,093 | 5.327 |
@@ -166,20 +172,20 @@ Bu grafik ve tablo, seçilen AI-agent-security terimlerinin kaç tokena bölünd
 
 ![Domain term fragmentation](assets/domain_term_fragmentation.png)
 
-| Term | AgentSec BPE (3000) | HF-style BPE (3000) | Qwen2.5 | Gemma 2 | DeepSeek-V3 | SecureBERT |
-|---|---:|---:|---:|---:|---:|---:|
-| prompt injection | 2 | 4 | 2 | 2 | 3 | 3 |
-| LLM agents | 2 | 2 | 3 | 3 | 3 | 3 |
-| tool-using agents | 3 | 6 | 3 | 4 | 4 | 4 |
-| autonomous agents | 2 | 4 | 3 | 2 | 3 | 2 |
-| coding agents | 2 | 3 | 2 | 2 | 2 | 2 |
-| agent red-teaming | 2 | 5 | 4 | 5 | 4 | 5 |
-| skill recommendation | 3 | 4 | 2 | 2 | 2 | 2 |
-| security guardrails | 2 | 3 | 3 | 3 | 3 | 4 |
-| secret scanner | 3 | 5 | 2 | 2 | 2 | 2 |
-| vulnerability detection | 2 | 4 | 4 | 3 | 4 | 2 |
-| agentic workflows | 2 | 3 | 3 | 3 | 3 | 3 |
-| supply-chain attacks | 4 | 6 | 3 | 4 | 4 | 5 |
+| Term | AgentSec BPE (3000) | HF-style BPE (3000) | ByteLevel BPE (3000) | Qwen2.5 | Gemma 2 | DeepSeek-V3 | SecureBERT |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| prompt injection | 2 | 4 | 4 | 2 | 2 | 3 | 3 |
+| LLM agents | 2 | 2 | 2 | 3 | 3 | 3 | 3 |
+| tool-using agents | 3 | 6 | 6 | 3 | 4 | 4 | 4 |
+| autonomous agents | 2 | 4 | 4 | 3 | 2 | 3 | 2 |
+| coding agents | 2 | 3 | 3 | 2 | 2 | 2 | 2 |
+| agent red-teaming | 2 | 5 | 5 | 4 | 5 | 4 | 5 |
+| skill recommendation | 3 | 4 | 4 | 2 | 2 | 2 | 2 |
+| security guardrails | 2 | 3 | 3 | 3 | 3 | 3 | 4 |
+| secret scanner | 3 | 5 | 5 | 2 | 2 | 2 | 2 |
+| vulnerability detection | 2 | 4 | 4 | 4 | 3 | 4 | 2 |
+| agentic workflows | 2 | 3 | 3 | 3 | 3 | 3 | 3 |
+| supply-chain attacks | 4 | 6 | 6 | 3 | 4 | 4 | 5 |
 
 Burada domain'e özel eğitimin etkisi daha net görünür. `AgentSec BPE (3000)` özellikle şu ifadelerde güçlüdür:
 
@@ -219,7 +225,7 @@ Bu görsel, `AgentSec BPE (3000)` tokenizer'ın corpus'ta sık geçen domain par
 
 4. Pre-tokenization stratejisi sonucu değiştirir.
 
-   HF-style BPE, GPT-2 tarzı `Ġ` kelime başı marker'ı kullandığı için production tokenizer görünümüne daha yakındır. Ancak bu dar corpus'ta bizim `</w>` kelime-sonu yaklaşımımız daha az token üretmiştir.
+   HF-style BPE, GPT-2 tarzı `Ġ` kelime başı marker'ı kullandığı için production tokenizer görünümüne daha yakındır. ByteLevel BPE ise unknown karakter riskini azaltır ve decode açısından daha güvenilirdir. Ancak bu dar corpus'ta `</w>` kelime-sonu yaklaşımı daha az token üretmiştir.
 
 5. Domain tokenizer bazı cümlelerde büyük tokenizerları yakalayabilir.
 
@@ -262,6 +268,12 @@ Hugging Face dersindeki yapıya yakın BPE varyantlarını eğitmek:
 .venv/bin/python scripts/train_hf_style_bpe.py
 ```
 
+ByteLevel BPE varyantlarını eğitmek:
+
+```bash
+.venv/bin/python scripts/train_bytelevel_bpe.py
+```
+
 Karşılaştırma grafiklerini üretmek:
 
 ```bash
@@ -280,6 +292,9 @@ Karşılaştırma grafiklerini üretmek:
 | `output/hf_style_agent_security_bpe_300.json` | 300 vocab HF-style BPE tokenizer |
 | `output/hf_style_agent_security_bpe_1024.json` | 1024 vocab HF-style BPE tokenizer |
 | `output/hf_style_agent_security_bpe_3000.json` | 3000 vocab HF-style BPE tokenizer |
+| `output/bytelevel_agent_security_bpe_300.json` | 300 vocab ByteLevel BPE tokenizer |
+| `output/bytelevel_agent_security_bpe_1024.json` | 1024 vocab ByteLevel BPE tokenizer |
+| `output/bytelevel_agent_security_bpe_3000.json` | 3000 vocab ByteLevel BPE tokenizer |
 | `output/tokenizer_comparison.json` | Karşılaştırma metrikleri |
 | `output/tokenizer_comparison.md` | Markdown tablo özeti |
 | `assets/*.png` | README'de kullanılan grafikler |

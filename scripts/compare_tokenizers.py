@@ -28,6 +28,7 @@ from typing import Protocol
 
 import numpy as np
 from transformers import AutoTokenizer
+from tokenizers import Tokenizer
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,6 +55,11 @@ HF_STYLE_TOKENIZER_PATHS = [
     ROOT / "output" / "hf_style_agent_security_bpe_300.json",
     ROOT / "output" / "hf_style_agent_security_bpe_1024.json",
     ROOT / "output" / "hf_style_agent_security_bpe_3000.json",
+]
+BYTELEVEL_TOKENIZER_PATHS = [
+    ROOT / "output" / "bytelevel_agent_security_bpe_300.json",
+    ROOT / "output" / "bytelevel_agent_security_bpe_1024.json",
+    ROOT / "output" / "bytelevel_agent_security_bpe_3000.json",
 ]
 
 SAMPLE_SENTENCES = [
@@ -236,10 +242,35 @@ class HFStyleEducationalBPETokenizer:
         return len(self.tokens(text))
 
 
+@dataclass
+class ByteLevelBPETokenizer:
+    name: str
+    tokenizer: Tokenizer
+    vocab_size: int
+
+    @classmethod
+    def from_json(cls, path: Path) -> "ByteLevelBPETokenizer":
+        tokenizer = Tokenizer.from_file(str(path))
+        vocab_size = tokenizer.get_vocab_size()
+        return cls(name=f"ByteLevel BPE ({vocab_size})", tokenizer=tokenizer, vocab_size=vocab_size)
+
+    def tokens(self, text: str) -> list[str]:
+        encoded = self.tokenizer.encode(text, add_special_tokens=False)
+        return [display_token(token) for token in encoded.tokens]
+
+    def token_count(self, text: str) -> int:
+        return len(self.tokenizer.encode(text, add_special_tokens=False).tokens)
+
+
 def require_inputs() -> None:
     missing = [
         path
-        for path in [CORPUS_PATH, *CUSTOM_TOKENIZER_PATHS, *HF_STYLE_TOKENIZER_PATHS]
+        for path in [
+            CORPUS_PATH,
+            *CUSTOM_TOKENIZER_PATHS,
+            *HF_STYLE_TOKENIZER_PATHS,
+            *BYTELEVEL_TOKENIZER_PATHS,
+        ]
         if not path.exists()
     ]
     if missing:
@@ -250,17 +281,20 @@ def require_inputs() -> None:
             "Run these first:\n"
             "  python3 scripts/build_agent_security_corpus.py\n"
             "  python3 scripts/train_bpe.py\n"
-            "  python3 scripts/train_hf_style_bpe.py"
+            "  python3 scripts/train_hf_style_bpe.py\n"
+            "  python3 scripts/train_bytelevel_bpe.py"
         )
 
 
 def load_tokenizers() -> tuple[
     list[CustomBPETokenizer],
     list[HFStyleEducationalBPETokenizer],
+    list[ByteLevelBPETokenizer],
     list[HFComparableTokenizer],
 ]:
     custom = [CustomBPETokenizer.from_json(path) for path in CUSTOM_TOKENIZER_PATHS]
     hf_style = [HFStyleEducationalBPETokenizer.from_json(path) for path in HF_STYLE_TOKENIZER_PATHS]
+    bytelevel = [ByteLevelBPETokenizer.from_json(path) for path in BYTELEVEL_TOKENIZER_PATHS]
     hf: list[HFComparableTokenizer] = []
     failures: list[str] = []
 
@@ -285,7 +319,7 @@ def load_tokenizers() -> tuple[
     if failures:
         raise SystemExit("Could not load all comparison tokenizers.\n\n" + "\n\n".join(failures))
 
-    return custom, hf_style, hf
+    return custom, hf_style, bytelevel, hf
 
 
 def count_corpus_tokens(tokenizer: ComparableTokenizer, corpus: str) -> int:
@@ -296,22 +330,26 @@ def count_corpus_tokens(tokenizer: ComparableTokenizer, corpus: str) -> int:
 def build_metrics(
     custom_tokenizers: list[CustomBPETokenizer],
     hf_style_tokenizers: list[HFStyleEducationalBPETokenizer],
+    bytelevel_tokenizers: list[ByteLevelBPETokenizer],
     hf_tokenizers: list[HFComparableTokenizer],
     corpus: str,
 ) -> dict[str, object]:
     all_tokenizers: list[ComparableTokenizer] = [
         *custom_tokenizers,
         *hf_style_tokenizers,
+        *bytelevel_tokenizers,
         *hf_tokenizers,
     ]
     production_comparison_tokenizers: list[ComparableTokenizer] = [
         custom_tokenizers[-1],
         hf_style_tokenizers[-1],
+        bytelevel_tokenizers[-1],
         *hf_tokenizers,
     ]
     algorithm_comparison_tokenizers: list[ComparableTokenizer] = [
         custom_tokenizers[-1],
         hf_style_tokenizers[-1],
+        bytelevel_tokenizers[-1],
     ]
 
     sentence_counts = {
@@ -338,6 +376,7 @@ def build_metrics(
         "domain_terms": DOMAIN_TERMS,
         "custom_tokenizers": [tok.name for tok in custom_tokenizers],
         "hf_style_tokenizers": [tok.name for tok in hf_style_tokenizers],
+        "bytelevel_tokenizers": [tok.name for tok in bytelevel_tokenizers],
         "hf_tokenizers": [tok.name for tok in hf_tokenizers],
         "comparison_tokenizers": [tok.name for tok in production_comparison_tokenizers],
         "algorithm_comparison_tokenizers": [tok.name for tok in algorithm_comparison_tokenizers],
@@ -441,6 +480,7 @@ def create_charts(metrics: dict[str, object]) -> None:
     term_counts: dict[str, dict[str, int]] = metrics["domain_term_token_counts"]  # type: ignore[assignment]
     custom_names: list[str] = metrics["custom_tokenizers"]  # type: ignore[assignment]
     hf_style_names: list[str] = metrics["hf_style_tokenizers"]  # type: ignore[assignment]
+    bytelevel_names: list[str] = metrics["bytelevel_tokenizers"]  # type: ignore[assignment]
     comparison_names: list[str] = metrics["comparison_tokenizers"]  # type: ignore[assignment]
     algorithm_names: list[str] = metrics["algorithm_comparison_tokenizers"]  # type: ignore[assignment]
     sample_segmentation: dict[str, object] = metrics["sample_segmentation"]  # type: ignore[assignment]
@@ -466,7 +506,7 @@ def create_charts(metrics: dict[str, object]) -> None:
     plot_grouped_bars(
         sentence_labels,
         algorithm_series,
-        "Our BPE vs Hugging Face course-style BPE",
+        "Educational BPE variants on AI-agent-security text",
         "Token count (lower means more compression)",
         ASSETS_DIR / "bpe_algorithm_comparison.png",
         ncols=2,
@@ -487,7 +527,12 @@ def create_charts(metrics: dict[str, object]) -> None:
     plot_horizontal_bars(
         {
             name: corpus_counts[name]
-            for name in [*custom_names, *hf_style_names, *metrics["hf_tokenizers"]]  # type: ignore[index]
+            for name in [
+                *custom_names,
+                *hf_style_names,
+                *bytelevel_names,
+                *metrics["hf_tokenizers"],
+            ]  # type: ignore[index]
         },
         "AI-agent-security corpus token count",
         "Total tokens (lower means more compression)",
@@ -521,6 +566,7 @@ def write_markdown_summary(metrics: dict[str, object]) -> None:
     all_names: list[str] = [
         *metrics["custom_tokenizers"],
         *metrics["hf_style_tokenizers"],
+        *metrics["bytelevel_tokenizers"],
         *metrics["hf_tokenizers"],
     ]  # type: ignore[list-item]
     comparison_names: list[str] = metrics["comparison_tokenizers"]  # type: ignore[assignment]
@@ -578,8 +624,14 @@ def main() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
 
     corpus = CORPUS_PATH.read_text(encoding="utf-8")
-    custom_tokenizers, hf_style_tokenizers, hf_tokenizers = load_tokenizers()
-    metrics = build_metrics(custom_tokenizers, hf_style_tokenizers, hf_tokenizers, corpus)
+    custom_tokenizers, hf_style_tokenizers, bytelevel_tokenizers, hf_tokenizers = load_tokenizers()
+    metrics = build_metrics(
+        custom_tokenizers,
+        hf_style_tokenizers,
+        bytelevel_tokenizers,
+        hf_tokenizers,
+        corpus,
+    )
 
     create_charts(metrics)
     write_markdown_summary(metrics)
@@ -589,7 +641,7 @@ def main() -> None:
     )
 
     print("Loaded tokenizers:")
-    for tokenizer in [*custom_tokenizers, *hf_style_tokenizers, *hf_tokenizers]:
+    for tokenizer in [*custom_tokenizers, *hf_style_tokenizers, *bytelevel_tokenizers, *hf_tokenizers]:
         print(f"- {tokenizer.name}")
     print(f"Comparison JSON: {OUTPUT_DIR / 'tokenizer_comparison.json'}")
     print(f"Comparison Markdown: {OUTPUT_DIR / 'tokenizer_comparison.md'}")
