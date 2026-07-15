@@ -1,0 +1,17 @@
+Sample text:
+Prompt injection attacks target tool-using LLM agents and autonomous coding agents.
+
+Tokens:
+['P', 'rom', 'pt', 'Ġin', 'j', 'ec', 'tion', 'Ġattack', 's', 'Ġt', 'ar', 'g', 'et', 'Ġto', 'ol', '-', 'us', 'ing', 'ĠLLM', 'Ġagent', 's', 'Ġand', 'Ġaut', 'on', 'om', 'o', 'us', 'Ġc', 'od', 'ing', 'Ġagent', 's', '.']
+
+Token IDs:
+[43, 235, 234, 126, 67, 121, 112, 237, 76, 92, 123, 64, 133, 140, 178, 10, 147, 106, 227, 281, 76, 118, 243, 94, 148, 72, 147, 102, 141, 106, 281, 76, 11]
+
+Decoded:
+Prompt injection attacks target tool-using LLM agents and autonomous coding agents.
+
+First 40 merges:
+[(('Ġ', 'a'), 'Ġa'), (('i', 'n'), 'in'), (('Ġ', 't'), 'Ġt'), (('r', 'e'), 're'), (('o', 'n'), 'on'), (('e', 'n'), 'en'), (('e', 'r'), 'er'), (('t', 'i'), 'ti'), (('Ġ', 's'), 'Ġs'), (('e', 's'), 'es'), (('Ġt', 'h'), 'Ġth'), (('a', 'l'), 'al'), (('Ġ', 'c'), 'Ġc'), (('i', 't'), 'it'), (('a', 't'), 'at'), (('o', 'r'), 'or'), (('in', 'g'), 'ing'), (('e', 'd'), 'ed'), (('n', 'd'), 'nd'), (('Ġ', 'p'), 'Ġp'), (('r', 'o'), 'ro'), (('i', 's'), 'is'), (('ti', 'on'), 'tion'), (('Ġ', 'f'), 'Ġf'), (('Ġ', 're'), 'Ġre'), (('l', 'e'), 'le'), (('Ġ', 'm'), 'Ġm'), (('Ġth', 'e'), 'Ġthe'), (('Ġa', 'nd'), 'Ġand'), (('a', 'n'), 'an'), (('Ġ', 'd'), 'Ġd'), (('e', 'c'), 'ec'), (('a', 'c'), 'ac'), (('a', 'r'), 'ar'), (('Ġ', 'w'), 'Ġw'), (('en', 't'), 'ent'), (('Ġ', 'in'), 'Ġin'), (('s', 't'), 'st'), (('Ġ', 'o'), 'Ġo'), (('Ġ', 'b'), 'Ġb')]
+
+Long final split examples:
+[('Ġmanufacturability', ['Ġm', 'an', 'u', 'f', 'act', 'ur', 'ability']), ('Ġmisconfigurations', ['Ġm', 'is', 'c', 'on', 'f', 'ig', 'ur', 'ations']), ('Ġcryptographically', ['Ġc', 'r', 'y', 'pt', 'o', 'g', 'ra', 'p', 'h', 'ic', 'ally']), ('Ġindistinguishable', ['Ġin', 'd', 'ist', 'ing', 'u', 'is', 'h', 'able']), ('Ġdeterministically', ['Ġdet', 'er', 'm', 'in', 'is', 'tic', 'ally']), ('Ġdistributionally', ['Ġd', 'ist', 'ri', 'b', 'u', 'tion', 'ally']), ('Ġinterpretability', ['Ġint', 'er', 'p', 're', 't', 'ability']), ('Ġhomomorphically', ['Ġh', 'om', 'om', 'or', 'p', 'h', 'ic', 'ally']), ('ĠVulnerabilities', ['Ġ', 'V', 'ulner', 'abil', 'iti', 'es']), ('Ġvulnerabilities', ['Ġv', 'ulner', 'abil', 'iti', 'es']), ('ĠImplementations', ['ĠI', 'm', 'p', 'le', 'ment', 'ations']), ('Ġimplementations', ['Ġ', 'im', 'p', 'le', 'ment', 'ations']), ('ĠInterprocedural', ['ĠI', 'n', 't', 'er', 'p', 'ro', 'c', 'ed', 'ur', 'al']), ('Ġinterprocedural', ['Ġint', 'er', 'p', 'ro', 'c', 'ed', 'ur', 'al']), ('Ġtransformations', ['Ġtr', 'an', 's', 'f', 'or', 'm', 'ations']), ('Ġunderestimating', ['Ġ', 'und', 'e', 'res', 'ti', 'm', 'at', 'ing']), ('Ġinconsistencies', ['Ġin', 'c', 'on', 's', 'ist', 'en', 'c', 'ies']), ('Ġcountermeasures', ['Ġc', 'o', 'un', 't', 'er', 'm', 'e', 'as', 'u', 'res']), ('Ġtransliteration', ['Ġtr', 'an', 's', 'l', 'it', 'er', 'ation']), ('ĠMechanistically', ['ĠM', 'ec', 'h', 'an', 'is', 'tic', 'ally']), ('Ġcategorizations', ['Ġc', 'ate', 'g', 'or', 'iz', 'ations']), ('Ġrecommendations', ['Ġre', 'c', 'om', 'm', 'en', 'd', 'ations']), ('Ġinfrastructures', ['Ġin', 'f', 'ra', 'str', 'uc', 't', 'u', 'res']), ('Ġoperationalizes', ['Ġo', 'per', 'ation', 'al', 'iz', 'es']), ('Ġrepresentation', ['Ġre', 'p', 'res', 'ent', 'ation']), ('Ġreconnaissance', ['Ġre', 'c', 'on', 'n', 'a', 'is', 's', 'an', 'ce']), ('Ġmanufacturable', ['Ġm', 'an', 'u', 'f', 'act', 'ur', 'able']), ('ĠRepresentation', ['Ġ', 'R', 'e', 'p', 'res', 'ent', 'ation']), ('Ġsystematically', ['Ġs', 'ystem', 'a', 'tic', 'ally']), ('ĠRecommendation', ['Ġ', 'R', 'ec', 'om', 'm', 'en', 'd', 'ation'])]

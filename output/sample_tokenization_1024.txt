@@ -1,0 +1,17 @@
+Sample text:
+Prompt injection attacks target tool-using LLM agents and autonomous coding agents.
+
+Tokens:
+['Promp', 't</w>', 'in', 'jection</w>', 'attacks</w>', 'targ', 'et</w>', 'to', 'ol', '-', 'using</w>', 'LLM</w>', 'agents</w>', 'and</w>', 'au', 't', 'onomous</w>', 'co', 'ding</w>', 'agents</w>', '.</w>']
+
+Token IDs:
+[102, 862, 514, 561, 233, 864, 405, 911, 658, 9, 956, 85, 165, 192, 235, 860, 670, 288, 339, 165, 11]
+
+Decoded:
+Prompt injection attacks target tool-using LLM agents and autonomous coding agents . 
+
+First 40 merges:
+[('s', '</w>'), ('e', '</w>'), ('i', 'n'), ('d', '</w>'), ('o', 'n'), ('a', 't'), ('e', 'r'), ('e', 'n'), ('t', 'h'), ('a', 'n'), ('r', 'e'), ('t', '</w>'), (',', '</w>'), ('y', '</w>'), ('a', 'l'), ('o', 'r'), ('t', 'i'), ('.', '</w>'), ('in', 'g'), ('r', 'o'), ('ing', '</w>'), ('e', 'd</w>'), ('s', 't'), ('a', 'c'), ('e', 's</w>'), ('a', 'r'), ('on', '</w>'), ('i', 't'), ('an', 'd</w>'), ('e', 'c'), ('th', 'e</w>'), ('at', 'i'), ('d', 'e'), ('t', 'o'), ('a', '</w>'), ('u', 'r'), ('i', 'l'), ('i', 'c'), ('a', 's'), ('c', 'o')]
+
+Most common final symbol sequences:
+[((',</w>',), 801), (('.</w>',), 593), (('and</w>',), 398), (('the</w>',), 335), (('a</w>',), 245), ((':</w>',), 193), (('of</w>',), 179), (('to</w>',), 174), (('that</w>',), 134), (('for</w>',), 118), (('(</w>',), 111), ((')</w>',), 111), (('in</w>',), 97), (('is</w>',), 96), (('with</w>',), 83), (('on</w>',), 81), (('%</w>',), 81), (('We</w>',), 67), (('as</w>',), 63), (('an</w>',), 59), (('from</w>',), 59), (('we</w>',), 51), (('by</w>',), 51), (('Title</w>',), 50), (('Abstract</w>',), 50), (('security</w>',), 50), (('are</w>',), 49), (('models</w>',), 48), (('The</w>',), 47), (('or</w>',), 42)]

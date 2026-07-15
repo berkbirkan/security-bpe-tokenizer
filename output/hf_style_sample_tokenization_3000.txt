@@ -1,0 +1,17 @@
+Sample text:
+Prompt injection attacks target tool-using LLM agents and autonomous coding agents.
+
+Tokens:
+['P', 'rom', 'pt', 'Ġinjection', 'Ġattacks', 'Ġtarget', 'Ġtool', '-', 'us', 'ing', 'ĠLLM', 'Ġagents', 'Ġand', 'Ġautonomous', 'Ġc', 'oding', 'Ġagents', '.']
+
+Token IDs:
+[43, 235, 234, 1298, 474, 696, 562, 10, 147, 106, 227, 402, 118, 1332, 102, 1417, 402, 11]
+
+Decoded:
+Prompt injection attacks target tool-using LLM agents and autonomous coding agents.
+
+First 40 merges:
+[(('Ġ', 'a'), 'Ġa'), (('i', 'n'), 'in'), (('Ġ', 't'), 'Ġt'), (('r', 'e'), 're'), (('o', 'n'), 'on'), (('e', 'n'), 'en'), (('e', 'r'), 'er'), (('t', 'i'), 'ti'), (('Ġ', 's'), 'Ġs'), (('e', 's'), 'es'), (('Ġt', 'h'), 'Ġth'), (('a', 'l'), 'al'), (('Ġ', 'c'), 'Ġc'), (('i', 't'), 'it'), (('a', 't'), 'at'), (('o', 'r'), 'or'), (('in', 'g'), 'ing'), (('e', 'd'), 'ed'), (('n', 'd'), 'nd'), (('Ġ', 'p'), 'Ġp'), (('r', 'o'), 'ro'), (('i', 's'), 'is'), (('ti', 'on'), 'tion'), (('Ġ', 'f'), 'Ġf'), (('Ġ', 're'), 'Ġre'), (('l', 'e'), 'le'), (('Ġ', 'm'), 'Ġm'), (('Ġth', 'e'), 'Ġthe'), (('Ġa', 'nd'), 'Ġand'), (('a', 'n'), 'an'), (('Ġ', 'd'), 'Ġd'), (('e', 'c'), 'ec'), (('a', 'c'), 'ac'), (('a', 'r'), 'ar'), (('Ġ', 'w'), 'Ġw'), (('en', 't'), 'ent'), (('Ġ', 'in'), 'Ġin'), (('s', 't'), 'st'), (('Ġ', 'o'), 'Ġo'), (('Ġ', 'b'), 'Ġb')]
+
+Long final split examples:
+[('Ġmanufacturability', ['Ġmanufact', 'urability']), ('Ġmisconfigurations', ['Ġmis', 'conf', 'igurations']), ('Ġcryptographically', ['Ġcryptograph', 'ically']), ('Ġindistinguishable', ['Ġind', 'isting', 'u', 'ish', 'able']), ('Ġdeterministically', ['Ġdeterministic', 'ally']), ('Ġdistributionally', ['Ġdistribution', 'ally']), ('Ġinterpretability', ['Ġinter', 'p', 'ret', 'ability']), ('Ġhomomorphically', ['Ġh', 'om', 'om', 'orph', 'ically']), ('ĠVulnerabilities', ['ĠVulner', 'abilities']), ('Ġvulnerabilities', ['Ġvulnerabilities']), ('ĠImplementations', ['ĠIm', 'plement', 'ations']), ('Ġimplementations', ['Ġimplementations']), ('ĠInterprocedural', ['ĠIn', 'ter', 'procedural']), ('Ġinterprocedural', ['Ġinter', 'procedural']), ('Ġtransformations', ['Ġtransform', 'ations']), ('Ġunderestimating', ['Ġund', 'e', 'res', 'tim', 'ating']), ('Ġinconsistencies', ['Ġinconsist', 'encies']), ('Ġcountermeasures', ['Ġcoun', 'ter', 'm', 'eas', 'ures']), ('Ġtransliteration', ['Ġtransl', 'it', 'eration']), ('ĠMechanistically', ['ĠM', 'echanistic', 'ally']), ('Ġcategorizations', ['Ġcateg', 'or', 'iz', 'ations']), ('Ġrecommendations', ['Ġrecommend', 'ations']), ('Ġinfrastructures', ['Ġinfrastruct', 'ures']), ('Ġoperationalizes', ['Ġoperational', 'izes']), ('Ġrepresentation', ['Ġrepresentation']), ('Ġreconnaissance', ['Ġreconnaissance']), ('Ġmanufacturable', ['Ġmanufact', 'ur', 'able']), ('ĠRepresentation', ['ĠR', 'ep', 'resentation']), ('Ġsystematically', ['Ġsystem', 'atic', 'ally']), ('ĠRecommendation', ['ĠRec', 'ommend', 'ation'])]
