@@ -1,3 +1,115 @@
+# 21 Temmuz 2026 Güncellemesi — Hugging Face AI-Agent-Security Tokenizer
+
+Bu güncellemede yalnızca `scripts/train_hf_tokenizer.py` içindeki üretim akışıyla
+eğitilen ve Hugging Face Hub'a yüklenen
+[`berkbirkan/aiagent-security-bpe-tokenizer`](https://huggingface.co/berkbirkan/aiagent-security-bpe-tokenizer)
+değerlendirildi. Önceki eğitim amaçlı BPE implementasyonları ve vocabulary-size
+varyantları bu yeni deneye dahil edilmedi; eski deneyler aşağıda aynen korunmaktadır.
+
+Yeni tokenizer, `data/processed/ai_agent_security_corpus.txt` üzerinde Hugging
+Face `tokenizers` kütüphanesinin ByteLevel BPE modeliyle eğitildi ve
+`PreTrainedTokenizerFast` olarak paketlendi. Hedef vocabulary büyüklüğü
+`2**13 = 8192` olarak verildi. Corpus'ta frekansı yeterli başka merge kalmadığı
+için ortaya çıkan gerçek vocabulary büyüklüğü `7027` oldu.
+
+| Özellik | Değer |
+|---|---|
+| Güncelleme tarihi | 21 Temmuz 2026 |
+| Hub tokenizer | `berkbirkan/aiagent-security-bpe-tokenizer` |
+| Eğitim corpus'u | `data/processed/ai_agent_security_corpus.txt` |
+| Algoritma | Hugging Face ByteLevel BPE |
+| Hedef vocabulary | 8192 |
+| Gerçek vocabulary | 7027 |
+| Özel tokenlar | `<unk>`, `<pad>`, `<bos>`, `<eos>` |
+| Karşılaştırılan tokenizerlar | Qwen2.5, Gemma 2, DeepSeek-V3, SecureBERT |
+
+Kullanım:
+
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(
+    "berkbirkan/aiagent-security-bpe-tokenizer"
+)
+encoded = tokenizer("Prompt injection attacks target tool-using LLM agents.")
+print(encoded["input_ids"])
+print(tokenizer.convert_ids_to_tokens(encoded["input_ids"]))
+```
+
+## Büyük Tokenizerlarla Odaklı Karşılaştırma
+
+Karşılaştırmada bütün tokenizerlar aynı dört cümlede, aynı 12 domain teriminde
+ve AI-agent-security corpus'unun tamamında özel token eklenmeden ölçüldü. Burada
+vocabulary boyutlarının eşit olmadığı unutulmamalıdır; deney, tokenizerların
+aynı metni pratikte kaç parçaya ayırdığını gösterir.
+
+Benchmark cümleleri aşağıdaki eski deneylerde kullanılan cümlelerle aynıdır.
+
+![21 July 2026 sentence comparison](assets/hf_8192_token_count_by_sentence.png)
+
+| Sentence | AI-Agent-Security BPE | Qwen2.5 | Gemma 2 | DeepSeek-V3 | SecureBERT |
+|---|---:|---:|---:|---:|---:|
+| S1 | 16 | 14 | 15 | 15 | 17 |
+| S2 | 11 | 11 | 12 | 11 | 12 |
+| S3 | 11 | 12 | 12 | 12 | 13 |
+| S4 | 13 | 13 | 12 | 12 | 12 |
+
+AI-Agent-Security BPE, S2 ve S3'te büyük tokenizerlarla aynı seviyede veya daha
+az token üretirken S1'de Qwen2.5, Gemma 2 ve DeepSeek-V3'ten daha fazla token
+üretti. Bu sonuç, dar domain eğitiminin her örnekte otomatik olarak üstünlük
+sağlamadığını gösterir.
+
+### Full Corpus Sıkıştırma
+
+![21 July 2026 corpus comparison](assets/hf_8192_corpus_compression.png)
+
+| Tokenizer | Toplam token | Characters/token |
+|---|---:|---:|
+| AI-Agent-Security BPE | 15,103 | 5.676 |
+| Qwen2.5 | 16,522 | 5.188 |
+| Gemma 2 | 16,521 | 5.189 |
+| DeepSeek-V3 | 16,093 | 5.327 |
+| SecureBERT | 16,027 | 5.349 |
+
+Kendi eğitim corpus'unda AI-Agent-Security BPE en düşük toplam token sayısını
+üretti. Bu beklenen ve domain uyumuyla açıklanabilen bir sonuçtur; farklı veya
+genel amaçlı corpuslarda aynı sıralamayı garanti etmez.
+
+### Domain Terimlerinin Parçalanması
+
+![21 July 2026 domain-term comparison](assets/hf_8192_domain_term_fragmentation.png)
+
+| Term | AI-Agent-Security BPE | Qwen2.5 | Gemma 2 | DeepSeek-V3 | SecureBERT |
+|---|---:|---:|---:|---:|---:|
+| prompt injection | 4 | 2 | 2 | 3 | 3 |
+| LLM agents | 2 | 3 | 3 | 3 | 3 |
+| tool-using agents | 4 | 3 | 4 | 4 | 4 |
+| autonomous agents | 3 | 3 | 2 | 3 | 2 |
+| coding agents | 3 | 2 | 2 | 2 | 2 |
+| agent red-teaming | 4 | 4 | 5 | 4 | 5 |
+| skill recommendation | 3 | 2 | 2 | 2 | 2 |
+| security guardrails | 3 | 3 | 3 | 3 | 4 |
+| secret scanner | 4 | 2 | 2 | 2 | 2 |
+| vulnerability detection | 4 | 4 | 3 | 4 | 2 |
+| agentic workflows | 3 | 3 | 3 | 3 | 3 |
+| supply-chain attacks | 6 | 3 | 4 | 4 | 5 |
+
+Domain tokenizer özellikle `LLM agents` ifadesinde daha az token üretirken bazı
+bileşik terimlerde büyük tokenizerlardan daha fazla parçalama yaptı. Full-corpus
+sıkıştırma başarısı ile her tekil terimin en az parçaya ayrılması aynı ölçüt
+değildir.
+
+Bu güncellemeyi yeniden üretmek için:
+
+```bash
+.venv/bin/python scripts/compare_hf_tokenizer_8192.py
+```
+
+Makine tarafından okunabilir sonuçlar `output/hf_tokenizer_8192_comparison.json`,
+tablo özeti ise `output/hf_tokenizer_8192_comparison.md` dosyasındadır.
+
+---
+
 # Security BPE Tokenizer
 
 Bu repo, Magibu Uygulamalı Yapay Zeka Mimarisi eğitimi kapsamında hazırlanan **BPE tokenizer** çalışmasını içerir.

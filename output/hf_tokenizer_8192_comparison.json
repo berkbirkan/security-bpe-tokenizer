@@ -1,0 +1,151 @@
+{
+  "date": "2026-07-21",
+  "experiment": "Published AI-agent-security ByteLevel BPE vs large tokenizers",
+  "training_corpus": "data/processed/ai_agent_security_corpus.txt",
+  "target_vocab_size": 8192,
+  "actual_vocab_size": 7027,
+  "tokenizers": [
+    "AI-Agent-Security BPE",
+    "Qwen2.5",
+    "Gemma 2",
+    "DeepSeek-V3",
+    "SecureBERT"
+  ],
+  "sample_sentences": {
+    "S1": "Prompt injection attacks target tool-using LLM agents and autonomous coding agents.",
+    "S2": "Agent red-teaming reveals vulnerabilities in skill recommendation systems.",
+    "S3": "Security guardrails reduce prompt injection risks in AI agent workflows.",
+    "S4": "Secret scanner agents extract credentials and access context from unstructured documents."
+  },
+  "sentence_token_counts": {
+    "S1": {
+      "AI-Agent-Security BPE": 16,
+      "Qwen2.5": 14,
+      "Gemma 2": 15,
+      "DeepSeek-V3": 15,
+      "SecureBERT": 17
+    },
+    "S2": {
+      "AI-Agent-Security BPE": 11,
+      "Qwen2.5": 11,
+      "Gemma 2": 12,
+      "DeepSeek-V3": 11,
+      "SecureBERT": 12
+    },
+    "S3": {
+      "AI-Agent-Security BPE": 11,
+      "Qwen2.5": 12,
+      "Gemma 2": 12,
+      "DeepSeek-V3": 12,
+      "SecureBERT": 13
+    },
+    "S4": {
+      "AI-Agent-Security BPE": 13,
+      "Qwen2.5": 13,
+      "Gemma 2": 12,
+      "DeepSeek-V3": 12,
+      "SecureBERT": 12
+    }
+  },
+  "corpus_characters": 85723,
+  "corpus_token_counts": {
+    "AI-Agent-Security BPE": 15103,
+    "Qwen2.5": 16522,
+    "Gemma 2": 16521,
+    "DeepSeek-V3": 16093,
+    "SecureBERT": 16027
+  },
+  "characters_per_token": {
+    "AI-Agent-Security BPE": 5.676,
+    "Qwen2.5": 5.188,
+    "Gemma 2": 5.189,
+    "DeepSeek-V3": 5.327,
+    "SecureBERT": 5.349
+  },
+  "domain_term_token_counts": {
+    "prompt injection": {
+      "AI-Agent-Security BPE": 4,
+      "Qwen2.5": 2,
+      "Gemma 2": 2,
+      "DeepSeek-V3": 3,
+      "SecureBERT": 3
+    },
+    "LLM agents": {
+      "AI-Agent-Security BPE": 2,
+      "Qwen2.5": 3,
+      "Gemma 2": 3,
+      "DeepSeek-V3": 3,
+      "SecureBERT": 3
+    },
+    "tool-using agents": {
+      "AI-Agent-Security BPE": 4,
+      "Qwen2.5": 3,
+      "Gemma 2": 4,
+      "DeepSeek-V3": 4,
+      "SecureBERT": 4
+    },
+    "autonomous agents": {
+      "AI-Agent-Security BPE": 3,
+      "Qwen2.5": 3,
+      "Gemma 2": 2,
+      "DeepSeek-V3": 3,
+      "SecureBERT": 2
+    },
+    "coding agents": {
+      "AI-Agent-Security BPE": 3,
+      "Qwen2.5": 2,
+      "Gemma 2": 2,
+      "DeepSeek-V3": 2,
+      "SecureBERT": 2
+    },
+    "agent red-teaming": {
+      "AI-Agent-Security BPE": 4,
+      "Qwen2.5": 4,
+      "Gemma 2": 5,
+      "DeepSeek-V3": 4,
+      "SecureBERT": 5
+    },
+    "skill recommendation": {
+      "AI-Agent-Security BPE": 3,
+      "Qwen2.5": 2,
+      "Gemma 2": 2,
+      "DeepSeek-V3": 2,
+      "SecureBERT": 2
+    },
+    "security guardrails": {
+      "AI-Agent-Security BPE": 3,
+      "Qwen2.5": 3,
+      "Gemma 2": 3,
+      "DeepSeek-V3": 3,
+      "SecureBERT": 4
+    },
+    "secret scanner": {
+      "AI-Agent-Security BPE": 4,
+      "Qwen2.5": 2,
+      "Gemma 2": 2,
+      "DeepSeek-V3": 2,
+      "SecureBERT": 2
+    },
+    "vulnerability detection": {
+      "AI-Agent-Security BPE": 4,
+      "Qwen2.5": 4,
+      "Gemma 2": 3,
+      "DeepSeek-V3": 4,
+      "SecureBERT": 2
+    },
+    "agentic workflows": {
+      "AI-Agent-Security BPE": 3,
+      "Qwen2.5": 3,
+      "Gemma 2": 3,
+      "DeepSeek-V3": 3,
+      "SecureBERT": 3
+    },
+    "supply-chain attacks": {
+      "AI-Agent-Security BPE": 6,
+      "Qwen2.5": 3,
+      "Gemma 2": 4,
+      "DeepSeek-V3": 4,
+      "SecureBERT": 5
+    }
+  }
+}
